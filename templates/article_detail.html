@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }} | Industri4l_h3ll{% endblock %}
+{% block content %}
+<article class="panel">
+    <h2>{{ article.title }}</h2>
+    <p><small>Автор: {{ article.author }} | Дата: {{ article.created_at }}</small></p>
+    <pre class="article-content">{{ article.content }}</pre>
+</article>
+{% endblock %}

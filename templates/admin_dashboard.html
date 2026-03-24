@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel | Industri4l_h3ll{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>Админ-консоль</h2>
+    <p>Оператор: <strong>{{ admin_username }}</strong> | <a href="{{ url_for('admin_logout') }}">Завершить сессию</a></p>
+
+    <h3>Статистика</h3>
+    <div class="grid">
+        <div class="card"><strong>Articles:</strong><br>{{ stats.article_count }}</div>
+        <div class="card"><strong>Total Views:</strong><br>{{ stats.total_views }}</div>
+        <div class="card"><strong>GitHub Exploits:</strong><br>{{ stats.repo_exploits }}</div>
+        <div class="card"><strong>GitHub Tools:</strong><br>{{ stats.repo_tools }}</div>
+    </div>
+
+    <h4>Топ-5 по просмотрам</h4>
+    <ul class="list">
+        {% for article in top_articles %}
+        <li>{{ article.title }} — {{ article.views }} views</li>
+        {% else %}
+        <li>Недостаточно данных.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="panel admin-form">
+    <h3>Новая статья</h3>
+    <form method="post">
+        <input type="hidden" name="action" value="create_article">
+        <label>Заголовок <input type="text" name="title" required></label>
+        <label>Текст
+            <textarea name="content" rows="8" required></textarea>
+        </label>
+        <button type="submit">Опубликовать</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Управление статьями</h3>
+    <ul class="list admin-list">
+        {% for article in articles %}
+        <li>
+            <span>{{ article.title }} | {{ article.author }} | 👁 {{ article.views }}</span>
+            <form method="post" class="inline-form">
+                <input type="hidden" name="action" value="delete_article">
+                <input type="hidden" name="article_id" value="{{ article.id }}">
+                <button type="submit" class="danger">Удалить</button>
+            </form>
+        </li>
+        {% else %}
+        <li>Статей нет.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

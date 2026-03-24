@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Articles Feed | Industri4l_h3ll{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>Articles Feed // Лента исследований</h2>
+    <p>Лента работает как social feed: статьи открыты сразу, без перехода по отдельным ссылкам.</p>
+</section>
+
+{% for article in articles %}
+<article class="panel feed-post">
+    <h3>{{ article.title }}</h3>
+    <p class="meta">{{ article.author }} · {{ article.created_at }} · 👁 {{ article.views + 1 }}</p>
+    <pre class="article-content">{{ article.content }}</pre>
+</article>
+{% else %}
+<section class="panel"><p>Пока нет публикаций.</p></section>
+{% endfor %}
+{% endblock %}

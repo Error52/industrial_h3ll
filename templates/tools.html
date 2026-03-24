@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Tools | Industri4l_h3ll{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>Toolbox // Industri4l_h3ll</h2>
+    <form method="get" class="filters">
+        <input type="text" name="q" value="{{ q }}" placeholder="search tool...">
+        <button type="submit">scan</button>
+    </form>
+
+    <ul class="list terminal-list">
+        {% for item in items %}
+        <li>
+            <span class="prompt">></span>
+            <a href="{{ item.html_url }}" target="_blank">{{ item.name }}</a>
+            <small>{{ item.updated_at or 'unknown date' }}</small>
+        </li>
+        {% else %}
+        <li>empty list</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
