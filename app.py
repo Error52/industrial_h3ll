@@ -71,8 +71,8 @@ def init_db():
             VALUES (?, ?, ?, ?, ?)
             """,
             (
-                "Добро пожаловать в Industri4l_h3ll",
-                "Мы публикуем исследования по ИБ, собственные инструменты и подборки эксплойтов.",
+                "[BOOT] Добро пожаловать в Industri4l_h3ll",
+                "Лента исследований по ИБ запущена. Здесь публикуются разборы, эксплойты и заметки red team.",
                 "gr1tx",
                 datetime.utcnow().isoformat(),
                 0,
@@ -185,19 +185,10 @@ def tools():
 @app.route("/articles")
 def articles():
     db = get_db()
-    rows = db.execute("SELECT id, title, author, created_at, views FROM articles ORDER BY created_at DESC").fetchall()
-    return render_template("articles.html", articles=rows)
-
-
-@app.route("/articles/<int:article_id>")
-def article_detail(article_id):
-    db = get_db()
-    article = db.execute("SELECT * FROM articles WHERE id = ?", (article_id,)).fetchone()
-    if not article:
-        return "Article not found", 404
-    db.execute("UPDATE articles SET views = views + 1 WHERE id = ?", (article_id,))
+    rows = db.execute("SELECT id, title, content, author, created_at, views FROM articles ORDER BY created_at DESC").fetchall()
+    db.execute("UPDATE articles SET views = views + 1")
     db.commit()
-    return render_template("article_detail.html", article=article)
+    return render_template("articles.html", articles=rows)
 
 
 @app.route("/help")
@@ -231,18 +222,28 @@ def admin_logout():
 @login_required
 def admin_dashboard():
     db = get_db()
+    action = request.form.get("action", "")
+
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        content = request.form.get("content", "").strip()
-        if title and content:
-            db.execute(
-                "INSERT INTO articles (title, content, author, created_at, views) VALUES (?, ?, ?, ?, ?)",
-                (title, content, session["admin_username"], datetime.utcnow().isoformat(), 0),
-            )
+        if action == "create_article":
+            title = request.form.get("title", "").strip()
+            content = request.form.get("content", "").strip()
+            if title and content:
+                db.execute(
+                    "INSERT INTO articles (title, content, author, created_at, views) VALUES (?, ?, ?, ?, ?)",
+                    (title, content, session["admin_username"], datetime.utcnow().isoformat(), 0),
+                )
+                db.commit()
+                flash("Статья опубликована", "success")
+                return redirect(url_for("admin_dashboard"))
+            flash("Заполните заголовок и текст статьи", "error")
+
+        elif action == "delete_article":
+            article_id = request.form.get("article_id", "").strip()
+            db.execute("DELETE FROM articles WHERE id = ?", (article_id,))
             db.commit()
-            flash("Статья опубликована", "success")
+            flash("Статья удалена", "success")
             return redirect(url_for("admin_dashboard"))
-        flash("Заполните заголовок и текст статьи", "error")
 
     article_count = db.execute("SELECT COUNT(*) AS c FROM articles").fetchone()["c"]
     total_views = db.execute("SELECT COALESCE(SUM(views), 0) AS c FROM articles").fetchone()["c"]

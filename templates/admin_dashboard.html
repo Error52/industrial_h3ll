@@ -2,21 +2,21 @@
 {% block title %}Admin Panel | Industri4l_h3ll{% endblock %}
 {% block content %}
 <section class="panel">
-    <h2>Админ-панель</h2>
-    <p>Вы вошли как: <strong>{{ admin_username }}</strong> | <a href="{{ url_for('admin_logout') }}">Выйти</a></p>
+    <h2>Админ-консоль</h2>
+    <p>Оператор: <strong>{{ admin_username }}</strong> | <a href="{{ url_for('admin_logout') }}">Завершить сессию</a></p>
 
-    <h3>Статистика (предложенная и реализованная)</h3>
+    <h3>Статистика</h3>
     <div class="grid">
-        <div class="card"><strong>Всего статей:</strong><br>{{ stats.article_count }}</div>
-        <div class="card"><strong>Всего просмотров статей:</strong><br>{{ stats.total_views }}</div>
-        <div class="card"><strong>Эксплойтов в GitHub:</strong><br>{{ stats.repo_exploits }}</div>
-        <div class="card"><strong>Инструментов в GitHub:</strong><br>{{ stats.repo_tools }}</div>
+        <div class="card"><strong>Articles:</strong><br>{{ stats.article_count }}</div>
+        <div class="card"><strong>Total Views:</strong><br>{{ stats.total_views }}</div>
+        <div class="card"><strong>GitHub Exploits:</strong><br>{{ stats.repo_exploits }}</div>
+        <div class="card"><strong>GitHub Tools:</strong><br>{{ stats.repo_tools }}</div>
     </div>
 
-    <h4>Топ-5 статей по просмотрам</h4>
+    <h4>Топ-5 по просмотрам</h4>
     <ul class="list">
         {% for article in top_articles %}
-        <li>{{ article.title }} — {{ article.views }} просмотров</li>
+        <li>{{ article.title }} — {{ article.views }} views</li>
         {% else %}
         <li>Недостаточно данных.</li>
         {% endfor %}
@@ -24,8 +24,9 @@
 </section>
 
 <section class="panel admin-form">
-    <h3>Публикация статьи</h3>
+    <h3>Новая статья</h3>
     <form method="post">
+        <input type="hidden" name="action" value="create_article">
         <label>Заголовок <input type="text" name="title" required></label>
         <label>Текст
             <textarea name="content" rows="8" required></textarea>
@@ -35,12 +36,19 @@
 </section>
 
 <section class="panel">
-    <h3>Все статьи</h3>
-    <ul class="list">
+    <h3>Управление статьями</h3>
+    <ul class="list admin-list">
         {% for article in articles %}
-        <li>{{ article.title }} | {{ article.author }} | {{ article.created_at }} | 👁 {{ article.views }}</li>
+        <li>
+            <span>{{ article.title }} | {{ article.author }} | 👁 {{ article.views }}</span>
+            <form method="post" class="inline-form">
+                <input type="hidden" name="action" value="delete_article">
+                <input type="hidden" name="article_id" value="{{ article.id }}">
+                <button type="submit" class="danger">Удалить</button>
+            </form>
+        </li>
         {% else %}
-        <li>Пока нет статей.</li>
+        <li>Статей нет.</li>
         {% endfor %}
     </ul>
 </section>
