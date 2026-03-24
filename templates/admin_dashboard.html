@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel | Industri4l_h3ll{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>Админ-панель</h2>
+    <p>Вы вошли как: <strong>{{ admin_username }}</strong> | <a href="{{ url_for('admin_logout') }}">Выйти</a></p>
+
+    <h3>Статистика (предложенная и реализованная)</h3>
+    <div class="grid">
+        <div class="card"><strong>Всего статей:</strong><br>{{ stats.article_count }}</div>
+        <div class="card"><strong>Всего просмотров статей:</strong><br>{{ stats.total_views }}</div>
+        <div class="card"><strong>Эксплойтов в GitHub:</strong><br>{{ stats.repo_exploits }}</div>
+        <div class="card"><strong>Инструментов в GitHub:</strong><br>{{ stats.repo_tools }}</div>
+    </div>
+
+    <h4>Топ-5 статей по просмотрам</h4>
+    <ul class="list">
+        {% for article in top_articles %}
+        <li>{{ article.title }} — {{ article.views }} просмотров</li>
+        {% else %}
+        <li>Недостаточно данных.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="panel admin-form">
+    <h3>Публикация статьи</h3>
+    <form method="post">
+        <label>Заголовок <input type="text" name="title" required></label>
+        <label>Текст
+            <textarea name="content" rows="8" required></textarea>
+        </label>
+        <button type="submit">Опубликовать</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Все статьи</h3>
+    <ul class="list">
+        {% for article in articles %}
+        <li>{{ article.title }} | {{ article.author }} | {{ article.created_at }} | 👁 {{ article.views }}</li>
+        {% else %}
+        <li>Пока нет статей.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

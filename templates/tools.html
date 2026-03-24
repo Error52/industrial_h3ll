@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Tools | Industri4l_h3ll{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2>Инструменты Industri4l_h3ll</h2>
+    <form method="get" class="filters">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по инструментам">
+        <button type="submit">Искать</button>
+    </form>
+
+    <ul class="list">
+        {% for item in items %}
+        <li>
+            <a href="{{ item.html_url }}" target="_blank">{{ item.name }}</a>
+            <small>{{ item.updated_at or 'дата неизвестна' }}</small>
+        </li>
+        {% else %}
+        <li>Инструменты не найдены.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
